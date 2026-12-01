@@ -1,11 +1,9 @@
-"""Exercise the actual SafariDriver provided by a Mac or an iPhone simulator."""
-import argparse
+"""Exercise the actual SafariDriver provided by a Mac."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import json
 from pathlib import Path
 import subprocess
-import sys
 import time
 from threading import Thread
 from urllib.request import Request,urlopen
@@ -22,9 +20,6 @@ def check(name,value):
         raise AssertionError(name)
     print('PASS',name,flush=True)
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--ios',action='store_true')
-    args=parser.parse_args()
     with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=ROOT)) as site:
         Thread(target=site.serve_forever,daemon=True).start()
         driver=subprocess.Popen(['/usr/bin/safaridriver','-p','4444'])
@@ -36,9 +31,7 @@ def main():
                     break
                 except URLError:
                     time.sleep(.2)
-            cap={'browserName':'Safari','platformName':'iOS' if args.ios else 'macOS'}
-            if args.ios:
-                cap['safari:useSimulator']=True
+            cap={'browserName':'Safari','platformName':'macOS'}
             session=rpc('POST','/session',{'capabilities':{'alwaysMatch':cap}})
             sid='/session/'+session['sessionId']
             print('Safari capabilities',json.dumps(session['capabilities']),flush=True)

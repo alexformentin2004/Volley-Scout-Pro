@@ -12,7 +12,7 @@ def build():
         dest=ROOT/path
         dest.parent.mkdir(exist_ok=True)
         dest.write_text(template(name),encoding='utf-8')
-    paths=['index.html','conversione/index.html','storico/index.html','manifest.webmanifest','icon-192.png','icon-512.png','assets/hero.webp','assets/ball.webp']
+    paths=['index.html','conversione/index.html','storico/index.html','manifest.webmanifest','icon-192.png','icon-512.png','assets/hero.webp','assets/ball.webp','assets/hero-mobile.webp','assets/ball-square.webp']
     digest=hashlib.sha256()
     worker=(SRC/'worker.js').read_text(encoding='utf-8')
     digest.update(worker.encode())
