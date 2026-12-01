@@ -1,0 +1,30 @@
+name: Collaudo Safari
+on:
+  push:
+    branches: [fase-13-modern-sport]
+    paths: ['src/**', 'index.html', 'sw.js', 'tools/safari_smoke.py', '.github/workflows/safari.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macOS, iOS-simulator]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo /usr/bin/safaridriver --enable
+      - if: matrix.platform == 'iOS-simulator'
+        run: |
+          xcrun simctl list devices available --json > "$RUNNER_TEMP/ios.json"
+          udid=$(python3 -c 'import json,sys; devices=json.load(open(sys.argv[1]))["devices"]; available=[d for rt,rows in devices.items() if "iOS" in rt for d in rows if d.get("isAvailable") and "iPhone" in d["name"]]; available.sort(key=lambda d: ("17 Pro" in d["name"],d["name"]),reverse=True); print(available[0]["udid"])' "$RUNNER_TEMP/ios.json")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl spawn "$udid" defaults write com.apple.mobilesafari AllowRemoteAutomation -bool true
+      - if: matrix.platform == 'macOS'
+        run: python3 tools/safari_smoke.py
+      - if: matrix.platform == 'iOS-simulator'
+        run: python3 tools/safari_smoke.py --ios

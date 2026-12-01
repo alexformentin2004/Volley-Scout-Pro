@@ -1,1 +1,26 @@
-{"id":"./","name":"Volley Scout Pro","short_name":"Volley Scout","lang":"it","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#EDF1F7","theme_color":"#3154E8","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "id": "./",
+  "name": "Volley Scout Pro 2.0",
+  "short_name": "Volley Scout",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c192d",
+  "theme_color": "#0c192d",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "description": "Rilevazione della pallavolo, rotazioni e statistiche di gara anche offline."
+}
