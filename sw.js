@@ -1,6 +1,6 @@
 const FILES=["./index.html", "./conversione/index.html", "./storico/index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./assets/hero.webp", "./assets/ball.webp", "./assets/hero-mobile.webp", "./assets/ball-square.webp"];
 const scope=self.registration.scope;
-const CACHE='vsp-arena-2d207fb2f9809d52-'+scope;
+const CACHE='vsp-arena-eb48dac7a441cf29-'+scope;
 const appURL=new URL('index.html',scope).href;
 const paths=new Map(FILES.map(file=>[new URL(file,scope).pathname,file]));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(path=>new Request(new URL(path,scope),{cache:'reload'}))))));

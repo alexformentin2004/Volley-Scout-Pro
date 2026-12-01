@@ -21,7 +21,8 @@ jobs:
       - if: matrix.platform == 'iOS-simulator'
         run: |
           xcrun simctl list devices available --json > "$RUNNER_TEMP/ios.json"
-          udid=$(python3 -c 'import json,sys; devices=json.load(open(sys.argv[1]))["devices"]; available=[d for rt,rows in devices.items() if "iOS" in rt for d in rows if d.get("isAvailable") and "iPhone" in d["name"]]; available.sort(key=lambda d: ("17 Pro" in d["name"],d["name"]),reverse=True); print(available[0]["udid"])' "$RUNNER_TEMP/ios.json")
+          udid=$(python3 -c 'import json,sys; devices=json.load(open(sys.argv[1]))["devices"]; available=[d for rt,rows in devices.items() if "iOS" in rt for d in rows if d.get("isAvailable") and "iPhone" in d["name"]]; available.sort(key=lambda d: (d["name"]=="iPhone 17 Pro","17 Pro" in d["name"],d["name"]),reverse=True); print(available[0]["udid"])' "$RUNNER_TEMP/ios.json")
+          xcrun simctl list devices available | grep "$udid"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           echo "VSP_IOS_DEVICE=$udid" >> "$GITHUB_ENV"
