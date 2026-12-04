@@ -1,0 +1,38 @@
+name: Disponibilità e prova Microsoft Excel
+on:
+  push:
+    branches: [fase-13-modern-sport]
+    paths: ['src/engine.js', 'tools/excel/verifica_microsoft.ps1', '.github/workflows/excel.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  disponibilita:
+    runs-on: windows-2025
+    outputs:
+      excel: ${{ steps.probe.outputs.excel }}
+    steps:
+      - id: probe
+        shell: powershell
+        run: |
+          $available = [bool][type]::GetTypeFromProgID('Excel.Application')
+          "excel=$($available.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          "Microsoft Excel desktop presente sul runner: $available" >> $env:GITHUB_STEP_SUMMARY
+  excel-desktop:
+    needs: disponibilita
+    if: needs.disponibilita.outputs.excel == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - shell: powershell
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP vsp
+          New-Item -ItemType Directory -Path $work
+          Copy-Item src/*.js $work
+          Copy-Item tests/test_12g.cjs $work
+          Push-Location $work
+          node test_12g.cjs
+          Pop-Location
+          node tools/excel/genera_export_sintetico.mjs src "$work/gare/G1.json" "$work/G1.xlsx"
+          ./tools/excel/verifica_microsoft.ps1 "$work/G1.xlsx"
